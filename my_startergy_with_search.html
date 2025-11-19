@@ -1,0 +1,1990 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<title>NSE Volume Burst Screener — Enhanced</title>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+
+<style>
+  :root{
+    --card-bg:#ffffff;
+    --muted:#666;
+    --green-bg:#dff7e6;
+    --green-text:#0a7a2a;
+    --red-bg:#ffe6e6;
+    --red-text:#c90000;
+    --accent:#1e90ff;
+    --warning:#ff9800;
+    font-family:'Segoe UI', Inter, system-ui, -apple-system;
+  }
+  
+  * { box-sizing: border-box; }
+  
+  body{
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    padding:20px; 
+    color:#222;
+    min-height:100vh;
+  }
+  
+  .container{
+    max-width:1400px; 
+    margin:auto;
+  }
+  
+  .header-card{
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    padding:30px;
+    border-radius:16px;
+    box-shadow:0 10px 40px rgba(0,0,0,0.2);
+    color:white;
+    margin-bottom:20px;
+  }
+  
+  .header-card h1{
+    margin:0;
+    font-size:32px;
+    font-weight:700;
+  }
+  
+  .stats-row{
+    display:flex;
+    gap:15px;
+    margin-top:20px;
+    flex-wrap:wrap;
+  }
+  
+  .stat-box{
+    background:rgba(255,255,255,0.15);
+    backdrop-filter:blur(10px);
+    padding:15px 20px;
+    border-radius:12px;
+    flex:1;
+    min-width:150px;
+  }
+  
+  .stat-label{
+    font-size:12px;
+    opacity:0.9;
+    text-transform:uppercase;
+    letter-spacing:1px;
+  }
+  
+  .stat-value{
+    font-size:28px;
+    font-weight:700;
+    margin-top:5px;
+  }
+  
+  .card{
+    background:var(--card-bg); 
+    padding:24px; 
+    border-radius:16px; 
+    box-shadow:0 8px 30px rgba(16,24,40,0.1);
+    margin-bottom:20px;
+  } 
+  
+  .card h2{
+    margin:0 0 15px 0;
+    font-size:20px;
+    color:#333;
+  }
+  
+  .filters-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fit, minmax(200px, 1fr));
+    gap:12px;
+    margin-top:15px;
+  }
+  
+  .switch{
+    display:flex; 
+    align-items:center; 
+    gap:10px; 
+    background:#f8f9fc; 
+    padding:12px 16px; 
+    border-radius:10px; 
+    border:2px solid #e5e7ef;
+    cursor:pointer;
+    transition:all 0.3s ease;
+  }
+  
+  .switch:hover{
+    border-color:var(--accent);
+    background:#fff;
+  }
+  
+  .switch input[type="checkbox"]{
+    width:20px;
+    height:20px;
+    cursor:pointer;
+  }
+  
+  input[type="range"]{
+    -webkit-appearance:none;
+    appearance:none;
+    height:8px;
+    background:linear-gradient(to right, #e5e7eb 0%, var(--accent) 40%, var(--accent) 40%, #e5e7eb 100%);
+    border-radius:10px;
+    outline:none;
+    padding:0;
+    margin:0;
+  }
+  
+  input[type="range"]::-webkit-slider-thumb{
+    -webkit-appearance:none;
+    appearance:none;
+    width:24px;
+    height:24px;
+    background:var(--accent);
+    border:3px solid white;
+    border-radius:50%;
+    cursor:pointer;
+    box-shadow:0 2px 8px rgba(30,144,255,0.4);
+    transition:all 0.2s ease;
+  }
+  
+  input[type="range"]::-webkit-slider-thumb:hover{
+    transform:scale(1.2);
+    box-shadow:0 4px 12px rgba(30,144,255,0.6);
+  }
+  
+  input[type="range"]::-moz-range-thumb{
+    width:24px;
+    height:24px;
+    background:var(--accent);
+    border:3px solid white;
+    border-radius:50%;
+    cursor:pointer;
+    box-shadow:0 2px 8px rgba(30,144,255,0.4);
+    transition:all 0.2s ease;
+  }
+  
+  input[type="range"]::-moz-range-thumb:hover{
+    transform:scale(1.2);
+    box-shadow:0 4px 12px rgba(30,144,255,0.6);
+  }
+  
+  input,button,select{
+    padding:10px 14px; 
+    border-radius:10px; 
+    border:2px solid #e6e9ef; 
+    font-size:14px;
+    font-family:inherit;
+  }
+  
+  input:focus, select:focus{
+    outline:none;
+    border-color:var(--accent);
+  }
+  
+  button{
+    cursor:pointer;
+    transition:all 0.3s ease;
+    font-weight:600;
+  }
+  
+  button.primary{
+    background:var(--accent); 
+    color:#fff; 
+    border:0;
+    box-shadow:0 4px 15px rgba(30,144,255,0.3);
+  }
+  
+  button.primary:hover{
+    background:#1a7ad9;
+    transform:translateY(-2px);
+    box-shadow:0 6px 20px rgba(30,144,255,0.4);
+  }
+  
+  button.toggle{
+    background:#fff; 
+    border:2px solid #d0d3dd;
+  }
+  
+  button.toggle:hover{
+    border-color:var(--accent);
+    background:#f8f9fc;
+  }
+  
+  button.success{
+    background:#10b981;
+    color:white;
+    border:0;
+  }
+  
+  button.success:hover{
+    background:#059669;
+  }
+  
+  table{
+    width:100%; 
+    border-collapse:collapse; 
+    margin-top:14px;
+  }
+  
+  th,td{
+    padding:14px 12px; 
+    border-bottom:1px solid #f1f3f7; 
+    font-size:14px;
+  }
+  
+  th{
+    color:var(--muted); 
+    font-weight:700; 
+    font-size:12px;
+    text-transform:uppercase;
+    letter-spacing:0.5px;
+    background:#f8f9fc;
+  }
+  
+  tbody tr{
+    transition:all 0.2s ease;
+  }
+  
+  tbody tr:hover{
+    background:#f8f9fc;
+    transform:scale(1.01);
+  }
+  
+  .right{text-align:right;}
+  .center{text-align:center;}
+  
+  .symbol{
+    font-weight:700;
+    color:#1e40af;
+    font-size:15px;
+  }
+  
+  .chip{
+    padding:6px 12px; 
+    border-radius:999px;
+    font-weight:600;
+    font-size:12px;
+    display:inline-block;
+  }
+  
+  .gap-up{
+    background:var(--green-bg); 
+    color:var(--green-text);
+  }
+  
+  .gap-down{
+    background:var(--red-bg); 
+    color:var(--red-text);
+  }
+  
+  .gap-neutral{
+    background:#f3f4f6;
+    color:#6b7280;
+  }
+  
+  #watchlistPanel{
+    display:none; 
+    background:#ffffff; 
+    padding:20px; 
+    border-radius:12px; 
+    border:2px solid #e6e9ef; 
+    margin-top:15px;
+  }
+  
+  .remove-btn{
+    cursor:pointer; 
+    font-weight:bold; 
+    color:#ef4444;
+    font-size:18px;
+    transition:all 0.2s ease;
+  }
+  
+  .remove-btn:hover{
+    color:#dc2626;
+    transform:scale(1.2);
+  }
+  
+  .status-indicator{
+    display:inline-block;
+    width:10px;
+    height:10px;
+    border-radius:50%;
+    margin-right:8px;
+    animation:pulse 2s infinite;
+  }
+  
+  .status-live{
+    background:#10b981;
+  }
+  
+  .status-error{
+    background:#ef4444;
+  }
+  
+  @keyframes pulse{
+    0%, 100%{ opacity:1; }
+    50%{ opacity:0.5; }
+  }
+  
+  .controls-bar{
+    display:flex;
+    gap:15px;
+    align-items:center;
+    flex-wrap:wrap;
+    margin-top:20px;
+  }
+  
+  .controls-bar label{
+    font-weight:600;
+    color:#666;
+  }
+  
+  .loading-overlay{
+    position:fixed;
+    top:0;
+    left:0;
+    right:0;
+    bottom:0;
+    background:rgba(0,0,0,0.5);
+    display:none;
+    align-items:center;
+    justify-content:center;
+    z-index:1000;
+  }
+  
+  .spinner{
+    width:50px;
+    height:50px;
+    border:5px solid #f3f3f3;
+    border-top:5px solid var(--accent);
+    border-radius:50%;
+    animation:spin 1s linear infinite;
+  }
+  
+  @keyframes spin{
+    0%{ transform:rotate(0deg); }
+    100%{ transform:rotate(360deg); }
+  }
+  
+  .alert{
+    padding:12px 16px;
+    border-radius:10px;
+    margin-bottom:15px;
+    font-weight:500;
+  }
+  
+  .alert-warning{
+    background:#fef3c7;
+    color:#92400e;
+    border-left:4px solid #f59e0b;
+  }
+  
+  .alert-success{
+    background:#d1fae5;
+    color:#065f46;
+    border-left:4px solid #10b981;
+  }
+  
+  .alert-error{
+    background:#fee2e2;
+    color:#991b1b;
+    border-left:4px solid #ef4444;
+  }
+  
+  .progress-bar{
+    width:100%;
+    height:6px;
+    background:#e5e7eb;
+    border-radius:10px;
+    overflow:hidden;
+    margin-top:10px;
+  }
+  
+  .progress-fill{
+    height:100%;
+    background:linear-gradient(90deg, var(--accent), #667eea);
+    width:0%;
+    transition:width 0.3s ease;
+  }
+  
+  @media (max-width: 768px){
+    .stats-row{
+      flex-direction:column;
+    }
+    .controls-bar{
+      flex-direction:column;
+      align-items:stretch;
+    }
+  }
+  
+  /* ============================================
+     SEARCH SUGGESTION STYLES
+  ============================================ */
+  .search-container{
+    position: relative;
+    margin-bottom: 20px;
+  }
+  
+  .search-wrapper{
+    position: relative;
+    width: 100%;
+  }
+  
+  .search-input{
+    width: 100%;
+    padding: 14px 45px 14px 18px;
+    border: 2px solid #e6e9ef;
+    border-radius: 12px;
+    font-size: 15px;
+    font-family: inherit;
+    background: #f8f9fc;
+    transition: all 0.3s ease;
+  }
+  
+  .search-input:focus{
+    outline: none;
+    border-color: var(--accent);
+    background: white;
+    box-shadow: 0 4px 12px rgba(30,144,255,0.15);
+  }
+  
+  .search-icon{
+    position: absolute;
+    right: 15px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #999;
+    font-size: 18px;
+    pointer-events: none;
+  }
+  
+  .clear-search{
+    position: absolute;
+    right: 15px;
+    top: 50%;
+    transform: translateY(-50%);
+    background: none;
+    border: none;
+    color: #999;
+    font-size: 20px;
+    cursor: pointer;
+    padding: 5px;
+    display: none;
+  }
+  
+  .clear-search:hover{
+    color: #333;
+  }
+  
+  .suggestions-dropdown{
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    background: white;
+    border: 2px solid #e6e9ef;
+    border-radius: 12px;
+    margin-top: 8px;
+    max-height: 400px;
+    overflow-y: auto;
+    box-shadow: 0 8px 30px rgba(0,0,0,0.12);
+    z-index: 1000;
+    display: none;
+  }
+  
+  .suggestions-dropdown.show{
+    display: block;
+  }
+  
+  .suggestion-tabs{
+    display: flex;
+    gap: 5px;
+    padding: 10px 12px;
+    border-bottom: 1px solid #f1f3f7;
+    background: #f8f9fc;
+    border-radius: 12px 12px 0 0;
+  }
+  
+  .suggestion-tab{
+    padding: 6px 14px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    color: #666;
+    background: transparent;
+    border: none;
+  }
+  
+  .suggestion-tab.active{
+    background: white;
+    color: var(--accent);
+    box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+  }
+  
+  .suggestion-tab:hover:not(.active){
+    background: rgba(255,255,255,0.5);
+    color: #333;
+  }
+  
+  .suggestion-item{
+    padding: 14px 16px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    border-bottom: 1px solid #f1f3f7;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  
+  .suggestion-item:last-child{
+    border-bottom: none;
+  }
+  
+  .suggestion-item:hover{
+    background: #f8f9fc;
+  }
+  
+  .suggestion-icon{
+    width: 36px;
+    height: 36px;
+    border-radius: 8px;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-weight: 700;
+    font-size: 14px;
+    flex-shrink: 0;
+  }
+  
+  .suggestion-content{
+    flex: 1;
+    min-width: 0;
+  }
+  
+  .suggestion-symbol{
+    font-weight: 700;
+    color: #1e40af;
+    font-size: 15px;
+    margin-bottom: 2px;
+  }
+  
+  .suggestion-name{
+    font-size: 13px;
+    color: #666;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  
+  .suggestion-tag{
+    font-size: 11px;
+    color: #999;
+    margin-left: 8px;
+    padding: 2px 8px;
+    background: #f1f3f7;
+    border-radius: 4px;
+  }
+  
+  .no-results{
+    padding: 30px;
+    text-align: center;
+    color: #999;
+    font-size: 14px;
+  }
+  
+  .no-results-icon{
+    font-size: 48px;
+    margin-bottom: 10px;
+    opacity: 0.5;
+  }
+</style>
+</head>
+
+<body>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+
+<div class="loading-overlay" id="loadingOverlay">
+  <div class="spinner"></div>
+</div>
+
+<div class="container">
+
+<div class="header-card">
+  <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap;">
+    <div>
+      <h1>📊 NSE Volume Burst Screener</h1>
+      <p style="margin:5px 0 0 0; opacity:0.9;">Real-time market scanner with advanced filters</p>
+    </div>
+    <div style="text-align:right;">
+      <div style="font-size:12px; opacity:0.8;">Last Updated</div>
+      <div id="lastUpdate" style="font-size:16px; font-weight:600;">--:--:--</div>
+      <div style="margin-top:5px;">
+        <span class="status-indicator status-live" id="statusDot"></span>
+        <span id="statusText">Live</span>
+      </div>
+    </div>
+  </div>
+  
+  <div class="stats-row">
+    <div class="stat-box">
+      <div class="stat-label">Total Stocks</div>
+      <div class="stat-value" id="totalStocks">0</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-label">Filtered</div>
+      <div class="stat-value" id="filteredStocks">0</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-label">Watchlist</div>
+      <div class="stat-value" id="watchlistCount">0</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-label">Auto-Refresh</div>
+      <div class="stat-value" id="autoRefreshStatus">ON</div>
+    </div>
+  </div>
+</div>
+
+<div class="card">
+  <h2>🎯 Filters</h2>
+  
+  <div id="alertBox"></div>
+  
+  <div style="padding:12px; background:#f0fdf4; border:2px solid #86efac; border-radius:10px; margin-bottom:15px;">
+    <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+      <label style="font-weight:600; color:#166534;">🎯 Filter by Watchlist:</label>
+      <select id="filterByWatchlist" onchange="renderTable()" style="flex:1; min-width:200px;">
+        <option value="">All Stocks (No Filter)</option>
+        <option value="default">Default Watchlist</option>
+      </select>
+      <button onclick="clearWatchlistFilter()" style="padding:8px 12px;">✖ Clear</button>
+    </div>
+  </div>
+  
+  <div class="filters-grid">
+    <div class="switch" style="flex-direction:column; align-items:stretch; padding:16px;">
+      <div style="display:flex; justify-content:space-between; margin-bottom:8px;">
+        <span style="font-weight:600;">📈 GAP Range</span>
+        <span id="gapValue" style="color:var(--accent); font-weight:700;">-1% to +3%</span>
+      </div>
+      <div style="display:flex; gap:10px; align-items:center;">
+        <div style="flex:1;">
+          <label style="font-size:11px; color:#999;">Min %</label>
+          <input type="number" id="f_gap_min" value="-1" step="0.5" 
+                 style="width:100%; padding:6px;" 
+                 oninput="updateGapDisplay()">
+        </div>
+        <span style="color:#999;">to</span>
+        <div style="flex:1;">
+          <label style="font-size:11px; color:#999;">Max %</label>
+          <input type="number" id="f_gap_max" value="3" step="0.5" 
+                 style="width:100%; padding:6px;" 
+                 oninput="updateGapDisplay()">
+        </div>
+      </div>
+      <label style="display:flex; align-items:center; gap:8px; margin-top:8px; cursor:pointer;">
+        <input type="checkbox" id="f_gap_enabled" checked onchange="renderTable()">
+        <span style="font-size:13px;">Enable GAP filter</span>
+      </label>
+    </div>
+
+    <div class="switch" style="flex-direction:column; align-items:stretch; padding:16px;">
+      <div style="display:flex; justify-content:space-between; margin-bottom:8px;">
+        <span style="font-weight:600;">💰 Minimum Price</span>
+        <span id="priceValue" style="color:var(--accent); font-weight:700;">₹50</span>
+      </div>
+      <input type="range" id="f_price" min="0" max="500" value="50" step="10" 
+             style="width:100%; cursor:pointer;" 
+             oninput="updatePriceDisplay(this.value)">
+      <div style="display:flex; justify-content:space-between; font-size:11px; color:#999; margin-top:4px;">
+        <span>₹0</span>
+        <span>₹250</span>
+        <span>₹500</span>
+      </div>
+      <label style="display:flex; align-items:center; gap:8px; margin-top:8px; cursor:pointer;">
+        <input type="checkbox" id="f_price_enabled" checked onchange="renderTable()">
+        <span style="font-size:13px;">Enable price filter</span>
+      </label>
+    </div>
+
+    <div class="switch" style="flex-direction:column; align-items:stretch; padding:16px;">
+      <div style="display:flex; justify-content:space-between; margin-bottom:8px;">
+        <span style="font-weight:600;">🔊 Volume Gain Filter</span>
+        <span id="volumeValue" style="color:var(--accent); font-weight:700;">50% gain</span>
+      </div>
+      <input type="range" id="f_volume" min="0" max="200" value="50" step="5" 
+             style="width:100%; cursor:pointer;" 
+             oninput="updateVolumeDisplay(this.value)">
+      <div style="display:flex; justify-content:space-between; font-size:11px; color:#999; margin-top:4px;">
+        <span>0% gain</span>
+        <span>50% gain</span>
+        <span>100% gain</span>
+        <span>150% gain</span>
+        <span>200% gain</span>
+      </div>
+    </div>
+
+    <label class="switch">
+      <input type="checkbox" id="f_openlow">
+      <span>📉 Open = Low</span>
+    </label>
+
+    <div class="switch" style="flex-direction:column; align-items:stretch; padding:16px; grid-column:span 2;">
+      <div style="display:flex; justify-content:space-between; margin-bottom:8px;">
+        <span style="font-weight:600;">📊 EMA Stack (5-min)</span>
+        <span id="emaValue" style="color:var(--accent); font-weight:700;">10>20>30>144</span>
+      </div>
+      <div style="display:grid; grid-template-columns:1fr 1fr 1fr 1fr; gap:6px;">
+        <input type="number" id="f_ema1" value="10" min="1" max="200" 
+               style="width:100%; padding:6px; font-size:12px;" 
+               oninput="updateEmaDisplay()">
+        <input type="number" id="f_ema2" value="20" min="1" max="200" 
+               style="width:100%; padding:6px; font-size:12px;" 
+               oninput="updateEmaDisplay()">
+        <input type="number" id="f_ema3" value="30" min="1" max="200" 
+               style="width:100%; padding:6px; font-size:12px;" 
+               oninput="updateEmaDisplay()">
+        <input type="number" id="f_ema4" value="144" min="1" max="200" 
+               style="width:100%; padding:6px; font-size:12px;" 
+               oninput="updateEmaDisplay()">
+      </div>
+      <label style="display:flex; align-items:center; gap:8px; margin-top:8px; cursor:pointer;">
+        <input type="checkbox" id="f_ema_enabled" onchange="renderTable()">
+        <span style="font-size:13px;">Enable EMA filter (uses 5-min candles)</span>
+      </label>
+    </div>
+  </div>
+</div>
+
+<div class="card">
+  <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+    <h2>⭐ Watchlist Manager</h2>
+    <div style="display:flex; gap:10px; align-items:center;">
+      <select id="activeWatchlistSelect" onchange="switchWatchlist()" style="padding:8px 12px;">
+        <option value="default">Default Watchlist</option>
+      </select>
+      <button onclick="showWatchlistManager()" style="padding:8px 12px;">⚙️ Manage</button>
+      <button class="toggle" onclick="toggleWatchlist()">
+        <span id="wlToggleIcon">▼</span> Toggle
+      </button>
+    </div>
+  </div>
+
+  <div id="watchlistManagerPanel" style="display:none; background:#f8f9fc; padding:15px; border-radius:10px; margin-top:15px; border:2px solid #e6e9ef;">
+    <h3 style="margin:0 0 15px 0;">📂 Watchlist Categories</h3>
+    
+    <div style="display:flex; gap:10px; margin-bottom:15px;">
+      <input id="newCategoryName" placeholder="New category name (e.g., Nifty50, Bank)" style="flex:1;"/>
+      <button class="success" onclick="createWatchlistCategory()">➕ Create Category</button>
+    </div>
+    
+    <div id="categoryList" style="display:grid; gap:10px;">
+    </div>
+  </div>
+
+  <div id="watchlistPanel">
+    <!-- SEARCH FEATURE -->
+    <div class="search-container">
+      <div class="search-wrapper">
+        <input 
+          type="text" 
+          id="stockSearch" 
+          class="search-input" 
+          placeholder="🔍 Search stocks to add to watchlist..." 
+          autocomplete="off"
+        />
+        <span class="search-icon" id="searchIcon">🔍</span>
+        <button class="clear-search" id="clearSearch" onclick="clearSearch()">✕</button>
+      </div>
+      
+      <div class="suggestions-dropdown" id="suggestionsDropdown">
+        <div class="suggestion-tabs">
+          <button class="suggestion-tab active" data-type="all">All</button>
+          <button class="suggestion-tab" data-type="stocks">Stocks</button>
+        </div>
+        <div id="suggestionsList"></div>
+      </div>
+    </div>
+    
+    <div style="display:flex; gap:10px; margin-bottom:15px; flex-wrap:wrap;">
+      <input id="wlInput" placeholder="Or type symbol manually (e.g., RELIANCE)" style="flex:1; min-width:200px;"/>
+      <button class="success" onclick="addToWatchlist()">➕ Add to Watchlist</button>
+      <button onclick="exportWatchlist()">📥 Export TXT</button>
+      <button onclick="exportWatchlistExcel()">📊 Export Excel</button>
+      <label for="excelImport" style="display:inline-block;">
+        <button type="button" onclick="document.getElementById('excelImport').click()" style="background:#10b981; color:white; border:0;">
+          📂 Import Excel
+        </button>
+      </label>
+      <input type="file" id="excelImport" accept=".xlsx,.xls,.csv" style="display:none;" onchange="importWatchlistExcel(event)">
+    </div>
+
+    <div id="importInstructions" style="display:none; padding:10px; background:#f0f9ff; border-left:4px solid #0ea5e9; border-radius:8px; margin-bottom:10px; font-size:13px;">
+      <strong>📋 Excel Format:</strong> Import supports both formats:
+      <br>• <strong>Single column:</strong> Column A with symbols (RELIANCE, TCS, INFY...)
+      <br>• <strong>Multi-column:</strong> Column B with symbols (Stock Name | Symbol | Change | Close)
+      <br>⚠️ Only symbols found in your token map will be added.
+    </div>
+
+    <div style="padding:10px; background:#fef3c7; border-left:4px solid #f59e0b; border-radius:8px; margin-bottom:10px; font-size:13px;">
+      <strong>📋 Active:</strong> <span id="activeWatchlistName" style="font-weight:700; color:#92400e;">Default Watchlist</span>
+      <span style="margin-left:10px;">(<span id="activeWatchlistCount">0</span> stocks)</span>
+    </div>
+
+    <table>
+      <thead>
+        <tr>
+          <th>Company Name</th>
+          <th>Symbol</th>
+          <th class="right">Volume</th>
+          <th class="right">Price Change</th>
+          <th class="right">Current Price</th>
+          <th class="center">Action</th>
+        </tr>
+      </thead>
+      <tbody id="watchlistBody">
+        <tr><td colspan="6" class="center" style="color:#999;">No stocks in watchlist</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="card">
+  <h2>⚙️ Controls</h2>
+  
+  <div class="controls-bar">
+    <div style="display:flex; gap:10px; align-items:center;">
+      <label>Sort by:</label>
+      <select id="sortBy" onchange="renderTable()">
+        <option value="sma_gain">SMA Gain% (High → Low)</option>
+        <option value="today_vol">Volume (High → Low)</option>
+        <option value="gap">Gap % (High → Low)</option>
+        <option value="price">Price (High → Low)</option>
+        <option value="price_pct">Price Change % (High → Low)</option>
+      </select>
+    </div>
+
+    <div style="display:flex; gap:10px; align-items:center;">
+      <label>Auto-Refresh:</label>
+      <select id="refreshInterval" onchange="updateRefreshInterval()">
+        <option value="0">Off</option>
+        <option value="5">5 sec</option>
+        <option value="10" selected>10 sec</option>
+        <option value="30">30 sec</option>
+        <option value="60">60 sec</option>
+      </select>
+    </div>
+
+    <button id="refreshBtn" class="primary" onclick="refresh()">🔄 Refresh Now</button>
+    <button onclick="clearFilters()">🗑️ Clear Filters</button>
+    <button onclick="exportResults()">📊 Export CSV</button>
+  </div>
+  
+  <div class="progress-bar">
+    <div class="progress-fill" id="progressBar"></div>
+  </div>
+</div>
+
+<!-- ✅ RESULTS TABLE (NO ACTION COLUMN) -->
+<div class="card">
+  <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:15px;">
+    <h2>📋 Scan Results</h2>
+    <div style="color:#666; font-size:14px;">
+      Showing <span id="resultCount" style="font-weight:700; color:#1e90ff;">0</span> stocks
+    </div>
+  </div>
+  
+  <table>
+    <thead>
+      <tr>
+        <th>Symbol</th>
+        <th>Company Name</th>
+        <th class="right">Gap %</th>
+        <th class="right">SMA Gain % (Volume)</th>
+        <th class="right">Today's Volume</th>
+        <th class="right">Price Change %</th>
+        <th class="right">Current Price</th>
+      </tr>
+    </thead>
+    <tbody id="resultBody">
+      <tr>
+        <td colspan="7" class="center" style="padding:40px; color:#999;">
+          Click "Refresh Now" to load data
+        </td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+</div>
+
+<script>
+/* ============================================
+   🔑 API CONFIG
+============================================ */
+const API_KEY = "YOUR_API_KEY";
+const JWT_TOKEN = "YOUR_JWT_TOKEN";
+
+const tokenMap = {
+  "IPCALAB": { token:"1855", name:"Ipca Laboratories Ltd" },
+  "RELIANCE": { token:"2885", name:"Reliance Industries Ltd" },
+  "TCS": { token:"11536", name:"Tata Consultancy Services Ltd" },
+  "INFY": { token:"1594", name:"Infosys Ltd" },
+  "HDFCBANK": { token:"1333", name:"HDFC Bank Ltd" }
+};
+
+let watchlistCategories = JSON.parse(localStorage.getItem('watchlistCategories') || '{"default": []}');
+let activeWatchlist = localStorage.getItem('activeWatchlist') || 'default';
+let watchlist = watchlistCategories[activeWatchlist] || [];
+let lastResults = [];
+let refreshTimer = null;
+let isRefreshing = false;
+
+window.onload = function(){
+  loadWatchlistCategories();
+  updateWatchlistCount();
+  renderWatchlist();
+  setupFilterListeners();
+  updateRefreshInterval();
+  initializeSearch(); // Initialize search functionality
+  
+  if(typeof XLSX === 'undefined'){
+    console.warn('⚠️ XLSX library failed to load from CDN.');
+  }
+  
+  showAlert('Ready to scan! Click "Refresh Now" to start.', 'success');
+};
+
+/* ============================================
+   🔍 SEARCH SUGGESTION FUNCTIONALITY
+============================================ */
+let allStocks = [];
+
+function initializeSearch(){
+  // Populate allStocks array from tokenMap
+  allStocks = Object.keys(tokenMap).map(symbol => ({
+    symbol: symbol,
+    name: tokenMap[symbol].name,
+    token: tokenMap[symbol].token
+  }));
+  
+  const searchInput = document.getElementById('stockSearch');
+  const suggestionsDropdown = document.getElementById('suggestionsDropdown');
+  const clearBtn = document.getElementById('clearSearch');
+  const searchIcon = document.getElementById('searchIcon');
+  
+  // Search input event
+  searchInput.addEventListener('input', function(e){
+    const query = e.target.value.trim();
+    
+    if(query.length > 0){
+      clearBtn.style.display = 'block';
+      searchIcon.style.display = 'none';
+      showSuggestions(query);
+    } else {
+      clearBtn.style.display = 'none';
+      searchIcon.style.display = 'block';
+      suggestionsDropdown.classList.remove('show');
+    }
+  });
+  
+  // Focus event
+  searchInput.addEventListener('focus', function(e){
+    const query = e.target.value.trim();
+    if(query.length > 0){
+      showSuggestions(query);
+    }
+  });
+  
+  // Click outside to close
+  document.addEventListener('click', function(e){
+    if(!e.target.closest('.search-container')){
+      suggestionsDropdown.classList.remove('show');
+    }
+  });
+  
+  // Tab switching
+  document.querySelectorAll('.suggestion-tab').forEach(tab => {
+    tab.addEventListener('click', function(){
+      document.querySelectorAll('.suggestion-tab').forEach(t => t.classList.remove('active'));
+      this.classList.add('active');
+      
+      const query = searchInput.value.trim();
+      if(query) showSuggestions(query);
+    });
+  });
+}
+
+function showSuggestions(query){
+  const dropdown = document.getElementById('suggestionsDropdown');
+  const listContainer = document.getElementById('suggestionsList');
+  const activeTab = document.querySelector('.suggestion-tab.active').dataset.type;
+  
+  query = query.toLowerCase();
+  
+  // Filter stocks
+  let filtered = allStocks.filter(stock => {
+    return stock.symbol.toLowerCase().includes(query) || 
+           stock.name.toLowerCase().includes(query);
+  });
+  
+  // Limit results
+  filtered = filtered.slice(0, 10);
+  
+  if(filtered.length === 0){
+    listContainer.innerHTML = `
+      <div class="no-results">
+        <div class="no-results-icon">🔍</div>
+        <div>No stocks found for "${query}"</div>
+      </div>
+    `;
+  } else {
+    listContainer.innerHTML = filtered.map(stock => {
+      const isInWatchlist = watchlist.includes(stock.symbol);
+      const statusTag = isInWatchlist ? 
+        '<span class="suggestion-tag">✓ In Watchlist</span>' : '';
+      
+      return `
+        <div class="suggestion-item" onclick="addToWatchlistFromSearch('${stock.symbol}')">
+          <div class="suggestion-icon">${stock.symbol.substring(0,2)}</div>
+          <div class="suggestion-content">
+            <div class="suggestion-symbol">${stock.symbol}${statusTag}</div>
+            <div class="suggestion-name">${stock.name}</div>
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+  
+  dropdown.classList.add('show');
+}
+
+function clearSearch(){
+  document.getElementById('stockSearch').value = '';
+  document.getElementById('clearSearch').style.display = 'none';
+  document.getElementById('searchIcon').style.display = 'block';
+  document.getElementById('suggestionsDropdown').classList.remove('show');
+}
+
+function addToWatchlistFromSearch(symbol){
+  if(watchlist.includes(symbol)){
+    showAlert(`${symbol} is already in ${activeWatchlist} watchlist`, 'warning');
+  } else {
+    watchlist.push(symbol);
+    watchlistCategories[activeWatchlist] = watchlist;
+    localStorage.setItem('watchlistCategories', JSON.stringify(watchlistCategories));
+    showAlert(`✅ ${symbol} added to ${activeWatchlist}!`, 'success');
+    
+    updateWatchlistCount();
+    updateActiveWatchlistDisplay();
+    renderWatchlist();
+  }
+  
+  // Clear search
+  clearSearch();
+}
+
+
+/* ============================================
+   📊 CALCULATION FUNCTIONS
+============================================ */
+function calculateSMA(data, period) {
+  if (data.length < period) return null;
+  
+  const slice = data.slice(-period);
+  const sum = slice.reduce((acc, candle) => acc + candle.close, 0);
+  
+  return sum / period;
+}
+
+function calculateEMA(data, period) {
+  if (data.length < period) return null;
+  
+  const k = 2 / (period + 1);
+  
+  let ema = 0;
+  for (let i = 0; i < period; i++) {
+    ema += data[i].close;
+  }
+  ema = ema / period;
+  
+  for (let i = period; i < data.length; i++) {
+    ema = (data[i].close * k) + (ema * (1 - k));
+  }
+  
+  return ema;
+}
+
+/* ============================================
+   ALERT & LOADING
+============================================ */
+function showAlert(message, type='warning'){
+  const box = document.getElementById('alertBox');
+  box.innerHTML = `<div class="alert alert-${type}">${message}</div>`;
+  setTimeout(() => box.innerHTML = '', 7000);
+}
+
+function showLoading(show){
+  document.getElementById('loadingOverlay').style.display = show ? 'flex' : 'none';
+}
+
+/* ============================================
+   FILTER DISPLAY UPDATES
+============================================ */
+function updateGapDisplay(){
+  const min = parseFloat(document.getElementById('f_gap_min').value);
+  const max = parseFloat(document.getElementById('f_gap_max').value);
+  document.getElementById('gapValue').textContent = `${min}% to ${max > 0 ? '+' : ''}${max}%`;
+  renderTable();
+}
+
+function updatePriceDisplay(value){
+  const price = parseInt(value);
+  document.getElementById('priceValue').textContent = price === 0 ? 'OFF' : `₹${price}`;
+  
+  const slider = document.getElementById('f_price');
+  const percentage = (value / 500) * 100;
+  slider.style.background = `linear-gradient(to right, var(--accent) 0%, var(--accent) ${percentage}%, #e5e7eb ${percentage}%, #e5e7eb 100%)`;
+  
+  renderTable();
+}
+
+function updateEmaDisplay(){
+  const ema1 = document.getElementById('f_ema1').value;
+  const ema2 = document.getElementById('f_ema2').value;
+  const ema3 = document.getElementById('f_ema3').value;
+  const ema4 = document.getElementById('f_ema4').value;
+  document.getElementById('emaValue').textContent = `${ema1}>${ema2}>${ema3}>${ema4}`;
+  renderTable();
+}
+
+function updateVolumeDisplay(value){
+  const gainPercentage = parseInt(value);
+  
+  if(gainPercentage === 0){
+    document.getElementById('volumeValue').textContent = 'OFF (no filter)';
+  } else {
+    document.getElementById('volumeValue').textContent = `${gainPercentage}% gain`;
+  }
+  
+  const slider = document.getElementById('f_volume');
+  const sliderPercentage = (value / 200) * 100;
+  slider.style.background = `linear-gradient(to right, var(--accent) 0%, var(--accent) ${sliderPercentage}%, #e5e7eb ${sliderPercentage}%, #e5e7eb 100%)`;
+  
+  renderTable();
+}
+
+/* ============================================
+   WATCHLIST MANAGEMENT
+============================================ */
+function loadWatchlistCategories(){
+  const select = document.getElementById('activeWatchlistSelect');
+  const filterSelect = document.getElementById('filterByWatchlist');
+  
+  select.innerHTML = '';
+  filterSelect.innerHTML = '<option value="">All Stocks (No Filter)</option>';
+  
+  Object.keys(watchlistCategories).forEach(cat => {
+    const option = document.createElement('option');
+    option.value = cat;
+    option.textContent = cat === 'default' ? 'Default Watchlist' : cat;
+    select.appendChild(option);
+    
+    const filterOption = document.createElement('option');
+    filterOption.value = cat;
+    filterOption.textContent = cat === 'default' ? 'Default Watchlist' : cat;
+    filterSelect.appendChild(filterOption);
+  });
+  
+  select.value = activeWatchlist;
+  renderCategoryList();
+  updateActiveWatchlistDisplay();
+}
+
+function renderCategoryList(){
+  const container = document.getElementById('categoryList');
+  container.innerHTML = '';
+  
+  Object.keys(watchlistCategories).forEach(cat => {
+    const count = watchlistCategories[cat].length;
+    const isActive = cat === activeWatchlist;
+    
+    const div = document.createElement('div');
+    div.style.cssText = `padding:12px; background:${isActive ? '#dbeafe' : '#fff'}; border:2px solid ${isActive ? '#3b82f6' : '#e5e7eb'}; border-radius:8px; display:flex; justify-content:space-between; align-items:center;`;
+    
+    div.innerHTML = `
+      <div>
+        <strong style="color:#1e40af;">${cat === 'default' ? 'Default Watchlist' : cat}</strong>
+        <span style="color:#666; margin-left:10px;">(${count} stocks)</span>
+        ${isActive ? '<span style="margin-left:10px; color:#059669; font-weight:600;">✓ Active</span>' : ''}
+      </div>
+      <div style="display:flex; gap:8px;">
+        ${!isActive ? `<button onclick="switchToCategory('${cat}')" style="padding:6px 12px; font-size:12px;">Set Active</button>` : ''}
+        ${cat !== 'default' ? `<button onclick="deleteCategory('${cat}')" style="padding:6px 12px; font-size:12px; background:#ef4444; color:white; border:0;">Delete</button>` : ''}
+      </div>
+    `;
+    
+    container.appendChild(div);
+  });
+}
+
+function showWatchlistManager(){
+  const panel = document.getElementById('watchlistManagerPanel');
+  panel.style.display = panel.style.display === 'none' ? 'block' : 'none';
+  renderCategoryList();
+}
+
+function createWatchlistCategory(){
+  const name = document.getElementById('newCategoryName').value.trim();
+  
+  if(!name){
+    showAlert('Please enter a category name', 'warning');
+    return;
+  }
+  
+  if(watchlistCategories[name]){
+    showAlert('Category already exists!', 'warning');
+    return;
+  }
+  
+  watchlistCategories[name] = [];
+  localStorage.setItem('watchlistCategories', JSON.stringify(watchlistCategories));
+  
+  document.getElementById('newCategoryName').value = '';
+  loadWatchlistCategories();
+  showAlert(`✅ Category "${name}" created!`, 'success');
+}
+
+function switchToCategory(cat){
+  activeWatchlist = cat;
+  watchlist = watchlistCategories[activeWatchlist];
+  localStorage.setItem('activeWatchlist', activeWatchlist);
+  
+  loadWatchlistCategories();
+  updateWatchlistCount();
+  renderWatchlist();
+  showAlert(`✅ Switched to "${cat}"`, 'success');
+}
+
+function switchWatchlist(){
+  const select = document.getElementById('activeWatchlistSelect');
+  switchToCategory(select.value);
+}
+
+function deleteCategory(cat){
+  if(!confirm(`Delete category "${cat}" and all its stocks?`)) return;
+  
+  delete watchlistCategories[cat];
+  localStorage.setItem('watchlistCategories', JSON.stringify(watchlistCategories));
+  
+  if(activeWatchlist === cat){
+    switchToCategory('default');
+  }
+  
+  loadWatchlistCategories();
+  showAlert(`✅ Category "${cat}" deleted`, 'success');
+}
+
+function updateActiveWatchlistDisplay(){
+  document.getElementById('activeWatchlistName').textContent = 
+    activeWatchlist === 'default' ? 'Default Watchlist' : activeWatchlist;
+  document.getElementById('activeWatchlistCount').textContent = watchlist.length;
+}
+
+function clearWatchlistFilter(){
+  document.getElementById('filterByWatchlist').value = '';
+  renderTable();
+}
+
+function toggleWatchlist(){
+  const panel = document.getElementById("watchlistPanel");
+  const icon = document.getElementById("wlToggleIcon");
+  const isVisible = panel.style.display === "block";
+  panel.style.display = isVisible ? "none" : "block";
+  icon.textContent = isVisible ? "▼" : "▲";
+}
+
+function addToWatchlist(){
+  const sym = document.getElementById("wlInput").value.trim().toUpperCase();
+  
+  if(!sym){
+    showAlert('Please enter a symbol', 'warning');
+    return;
+  }
+  
+  if(!tokenMap[sym]){
+    showAlert(`Symbol "${sym}" not found in token map`, 'error');
+    return;
+  }
+
+  if(watchlist.includes(sym)){
+    showAlert(`${sym} is already in ${activeWatchlist} watchlist`, 'warning');
+    return;
+  }
+
+  watchlist.push(sym);
+  watchlistCategories[activeWatchlist] = watchlist;
+  localStorage.setItem('watchlistCategories', JSON.stringify(watchlistCategories));
+  document.getElementById("wlInput").value = "";
+  
+  showAlert(`✅ ${sym} added to ${activeWatchlist}`, 'success');
+  updateWatchlistCount();
+  updateActiveWatchlistDisplay();
+  renderWatchlist();
+}
+
+function removeWL(sym){
+  watchlist = watchlist.filter(s => s !== sym);
+  watchlistCategories[activeWatchlist] = watchlist;
+  localStorage.setItem('watchlistCategories', JSON.stringify(watchlistCategories));
+  showAlert(`${sym} removed from ${activeWatchlist}`, 'success');
+  updateWatchlistCount();
+  updateActiveWatchlistDisplay();
+  renderWatchlist();
+}
+
+function updateWatchlistCount(){
+  const totalCount = Object.values(watchlistCategories).reduce((sum, list) => sum + list.length, 0);
+  document.getElementById('watchlistCount').textContent = totalCount;
+}
+
+function exportWatchlist(){
+  if(watchlist.length === 0){
+    showAlert('Watchlist is empty', 'warning');
+    return;
+  }
+  
+  const blob = new Blob([watchlist.join('\n')], {type: 'text/plain'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `watchlist_${new Date().toISOString().split('T')[0]}.txt`;
+  a.click();
+  showAlert('Watchlist exported to TXT!', 'success');
+}
+
+function exportWatchlistExcel(){
+  if(watchlist.length === 0){
+    showAlert('Watchlist is empty', 'warning');
+    return;
+  }
+  
+  const csv = [
+    ['Symbol', 'Company Name'].join(','),
+    ...watchlist.map(sym => {
+      const info = tokenMap[sym];
+      return [sym, info ? `"${info.name}"` : ''].join(',');
+    })
+  ].join('\n');
+  
+  const blob = new Blob([csv], {type: 'text/csv'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `watchlist_${new Date().toISOString().split('T')[0]}.csv`;
+  a.click();
+  showAlert('Watchlist exported to Excel (CSV)!', 'success');
+}
+
+function importWatchlistExcel(event){
+  const file = event.target.files[0];
+  if(!file) return;
+  
+  if(!file.name.toLowerCase().endsWith('.csv') && typeof XLSX === 'undefined'){
+    showAlert('❌ Excel library not loaded!', 'error');
+    event.target.value = '';
+    return;
+  }
+  
+  const reader = new FileReader();
+  
+  document.getElementById('importInstructions').style.display = 'block';
+  setTimeout(() => {
+    document.getElementById('importInstructions').style.display = 'none';
+  }, 5000);
+  
+  reader.onerror = function(){
+    showAlert('❌ Failed to read file.', 'error');
+    event.target.value = '';
+  };
+  
+  reader.onload = function(e){
+    try {
+      let symbols = [];
+      let addedCount = 0;
+      let skippedCount = 0;
+      let notFoundCount = 0;
+      
+      const data = new Uint8Array(e.target.result);
+      
+      if(file.name.toLowerCase().endsWith('.csv')){
+        const text = new TextDecoder().decode(data);
+        const lines = text.split('\n');
+        
+        lines.forEach((line, index) => {
+          if(!line.trim()) return;
+          
+          const columns = line.split(/[,\t]/);
+          let symbol = '';
+          
+          if(columns.length > 1 && columns[1].trim()){
+            symbol = columns[1].trim().toUpperCase();
+          } else {
+            symbol = columns[0].trim().toUpperCase();
+          }
+          
+          symbol = symbol.replace(/['"]/g, '');
+          
+          if(index === 0 && (symbol === 'SYMBOL' || symbol === 'SYMBOLS' || symbol === 'STOCK' || symbol === 'STOCK NAME')) return;
+          if(!symbol || !isNaN(symbol) || symbol.length < 2) return;
+          
+          if(!tokenMap[symbol]){
+            notFoundCount++;
+            return;
+          }
+          
+          if(watchlist.includes(symbol)){
+            skippedCount++;
+            return;
+          }
+          
+          symbols.push(symbol);
+          addedCount++;
+        });
+        
+      } else {
+        try {
+          const workbook = XLSX.read(data, {type: 'array'});
+          const firstSheet = workbook.Sheets[workbook.SheetNames[0]];
+          const rows = XLSX.utils.sheet_to_json(firstSheet, {header: 1});
+          
+          rows.forEach((row, index) => {
+            if(!row || row.length === 0) return;
+            
+            let symbol = '';
+            
+            if(row[1] && String(row[1]).trim()){
+              symbol = String(row[1]).trim().toUpperCase();
+            } else if(row[0] && String(row[0]).trim()){
+              symbol = String(row[0]).trim().toUpperCase();
+            }
+            
+            symbol = symbol.replace(/['"]/g, '');
+            
+            if(index === 0 && (symbol === 'SYMBOL' || symbol === 'SYMBOLS' || symbol === 'STOCK' || symbol === 'STOCK NAME')) return;
+            if(!symbol || !isNaN(symbol) || symbol.length < 2) return;
+            
+            if(!tokenMap[symbol]){
+              notFoundCount++;
+              return;
+            }
+            
+            if(watchlist.includes(symbol)){
+              skippedCount++;
+              return;
+            }
+            
+            symbols.push(symbol);
+            addedCount++;
+          });
+        } catch(xlsxError){
+          showAlert('❌ Error parsing Excel file', 'error');
+          event.target.value = '';
+          return;
+        }
+      }
+      
+      watchlist.push(...symbols);
+      watchlistCategories[activeWatchlist] = watchlist;
+      localStorage.setItem('watchlistCategories', JSON.stringify(watchlistCategories));
+      
+      let message = `✅ Import complete!<br>Added: ${addedCount}`;
+      if(skippedCount > 0) message += `<br>Skipped: ${skippedCount}`;
+      if(notFoundCount > 0) message += `<br>Not found: ${notFoundCount}`;
+      
+      showAlert(message, addedCount > 0 ? 'success' : 'warning');
+      
+      updateWatchlistCount();
+      updateActiveWatchlistDisplay();
+      renderWatchlist();
+      
+      event.target.value = '';
+      
+    } catch(error) {
+      showAlert('❌ Error reading file', 'error');
+      event.target.value = '';
+    }
+  };
+  
+  reader.readAsArrayBuffer(file);
+}
+
+/* ============================================
+   API FUNCTIONS
+============================================ */
+async function fetchCandles(token, interval, from, to){
+  const url = "https://apix.angelbroking.com/rest/secure/market/candleData";
+
+  const body = {
+    exchange:"NSE",
+    symboltoken:String(token),
+    interval,
+    fromdate:from,
+    todate:to
+  };
+
+  try{
+    const r = await fetch(url,{
+      method:"POST",
+      headers:{
+        "Content-Type":"application/json",
+        "Authorization":"Bearer " + JWT_TOKEN,
+        "X-PrivateKey":API_KEY
+      },
+      body:JSON.stringify(body)
+    });
+
+    if(!r.ok) throw new Error(`API Error: ${r.status}`);
+    
+    const j = await r.json();
+    return j.data || [];
+
+  }catch(e){
+    console.error('Fetch error:', e);
+    return [];
+  }
+}
+
+/* ============================================
+   UTILITIES
+============================================ */
+function parse(raw){ 
+  return raw.map(r=>({
+    time:new Date(r[0]), 
+    open:+r[1], 
+    high:+r[2], 
+    low:+r[3], 
+    close:+r[4], 
+    volume:+r[5]
+  })); 
+}
+
+function gap(o,p){ 
+  return ((o-p)/p)*100; 
+}
+
+function fmtTS(d){
+  const z=n=>String(n).padStart(2,'0'); 
+  return `${d.getFullYear()}-${z(d.getMonth()+1)}-${z(d.getDate())} ${z(d.getHours())}:${z(d.getMinutes())}`;
+}
+
+function updateLastUpdate(){
+  const now = new Date();
+  document.getElementById('lastUpdate').textContent = now.toLocaleTimeString();
+}
+
+function updateProgress(percent){
+  document.getElementById('progressBar').style.width = percent + '%';
+}
+
+/* ============================================
+   🎯 MAIN PROCESS STOCK FUNCTION
+============================================ */
+async function processSymbol(sym){
+  const info = tokenMap[sym];
+  const token = info.token;
+
+  let now = new Date();
+  let fromD = new Date();
+  fromD.setDate(now.getDate()-120);
+
+  const daily = parse(await fetchCandles(token,"ONE_DAY",fmtTS(fromD),fmtTS(now)));
+  if(daily.length < 2) return null;
+
+  const prevClose = daily[daily.length-2].close;
+  
+  const last50Days = daily.slice(-50);
+  const avgVolume50 = last50Days.reduce((sum, day) => sum + day.volume, 0) / last50Days.length;
+
+  let start = new Date();
+  start.setHours(9,15,0,0);
+
+  const intra = parse(await fetchCandles(token,"FIVE_MINUTE",fmtTS(start),fmtTS(now)));
+  if(intra.length === 0) return null;
+
+  const todayVolume = intra.reduce((s,c)=>s+c.volume,0);
+  
+  const price = intra[intra.length-1].close;
+  const open = intra[0].open;
+  const low = Math.min(...intra.map(c=>c.low));
+
+  const gapPct = gap(open, prevClose);
+  const pricePct = ((price - prevClose)/prevClose)*100;
+
+  const smaGain = ((todayVolume - avgVolume50) / avgVolume50) * 100;
+
+  let ema10 = null, ema20 = null, ema30 = null, ema144 = null;
+  let emaStack = false;
+  
+  if(intra.length >= 144) {
+    ema10 = calculateEMA(intra, 10);
+    ema20 = calculateEMA(intra, 20);
+    ema30 = calculateEMA(intra, 30);
+    ema144 = calculateEMA(intra, 144);
+    
+    if(ema10 && ema20 && ema30 && ema144) {
+      emaStack = (price > ema10) && (ema10 > ema20) && (ema20 > ema30) && (ema30 > ema144);
+    }
+  }
+
+  return {
+    name: info.name,
+    symbol: sym,
+    todayVolume,
+    avgVolume50,
+    prevClose,
+    price,
+    open,
+    low,
+    pricePct,
+    gap: gapPct,
+    smaGain: smaGain,
+    openEqualsLow: Math.abs(open - low) < 0.01,
+    ema10,
+    ema20,
+    ema30,
+    ema144,
+    emaStack
+  };
+}
+
+/* ============================================
+   REFRESH WATCHLIST
+============================================ */
+async function renderWatchlist(){
+  const body = document.getElementById("watchlistBody");
+  
+  if(watchlist.length === 0){
+    body.innerHTML = '<tr><td colspan="6" class="center" style="color:#999;">No stocks in watchlist</td></tr>';
+    return;
+  }
+  
+  body.innerHTML = "<tr><td colspan='6' class='center'>Loading watchlist...</td></tr>";
+
+  let rows = [];
+
+  for(const sym of watchlist){
+    const r = await processSymbol(sym);
+    if(r) rows.push(r);
+  }
+
+  if(rows.length === 0){
+    body.innerHTML = '<tr><td colspan="6" class="center" style="color:#999;">No data available</td></tr>';
+    return;
+  }
+
+  body.innerHTML = rows.map(r=>{
+    const priceColor = r.pricePct >= 0 ? 'green' : 'red';
+    const priceSign = r.pricePct >= 0 ? '+' : '';
+    
+    return `
+    <tr>
+      <td>${r.name}</td>
+      <td class="symbol">${r.symbol}</td>
+      <td class='right'>${r.todayVolume.toLocaleString("en-IN")}</td>
+      <td class='right' style="color:${priceColor}; font-weight:700;">
+         ${priceSign}${r.pricePct.toFixed(2)}%
+      </td>
+      <td class='right' style="font-weight:600;">₹${r.price.toFixed(2)}</td>
+      <td class='center'><span class='remove-btn' onclick="removeWL('${r.symbol}')">✖</span></td>
+    </tr>`;
+  }).join("");
+}
+
+/* ============================================
+   FILTERS
+============================================ */
+function setupFilterListeners(){
+  ['f_openlow'].forEach(id => {
+    document.getElementById(id).addEventListener('change', renderTable);
+  });
+  
+  updateGapDisplay();
+  updatePriceDisplay(document.getElementById('f_price').value);
+  updateEmaDisplay();
+  updateVolumeDisplay(document.getElementById('f_volume').value);
+}
+
+function clearFilters(){
+  ['f_openlow', 'f_gap_enabled', 'f_price_enabled', 'f_ema_enabled'].forEach(id => {
+    const elem = document.getElementById(id);
+    if(elem) elem.checked = false;
+  });
+  
+  document.getElementById('f_gap_min').value = -1;
+  document.getElementById('f_gap_max').value = 3;
+  updateGapDisplay();
+  
+  document.getElementById('f_price').value = 50;
+  updatePriceDisplay(50);
+  
+  document.getElementById('f_ema1').value = 10;
+  document.getElementById('f_ema2').value = 20;
+  document.getElementById('f_ema3').value = 30;
+  document.getElementById('f_ema4').value = 144;
+  updateEmaDisplay();
+  
+  document.getElementById('f_volume').value = 50;
+  updateVolumeDisplay(50);
+  
+  renderTable();
+  showAlert('All filters cleared', 'success');
+}
+
+function applyFilters(data){
+  return data.filter(row => {
+    const selectedWatchlist = document.getElementById('filterByWatchlist').value;
+    if(selectedWatchlist){
+      const categorySymbols = watchlistCategories[selectedWatchlist] || [];
+      if(!categorySymbols.includes(row.symbol)) return false;
+    }
+    
+    if(document.getElementById('f_gap_enabled').checked){
+      const gapMin = parseFloat(document.getElementById('f_gap_min').value);
+      const gapMax = parseFloat(document.getElementById('f_gap_max').value);
+      if(row.gap < gapMin || row.gap > gapMax) return false;
+    }
+    
+    if(document.getElementById('f_price_enabled').checked){
+      const minPrice = parseInt(document.getElementById('f_price').value);
+      if(minPrice > 0 && row.price < minPrice) return false;
+    }
+    
+    if(document.getElementById('f_openlow').checked){
+      if(!row.openEqualsLow) return false;
+    }
+    
+    if(document.getElementById('f_ema_enabled').checked){
+      if(!row.emaStack) return false;
+    }
+    
+    const gainPercentage = parseInt(document.getElementById('f_volume').value);
+    if(gainPercentage > 0){
+      if(row.smaGain < gainPercentage) return false;
+    }
+    
+    return true;
+  });
+}
+
+/* ============================================
+   📊 RENDER TABLE (NO ACTION COLUMN)
+============================================ */
+function renderTable(){
+  const sortBy = document.getElementById('sortBy').value;
+  let data = [...lastResults];
+  
+  data = applyFilters(data);
+  
+  data.sort((a,b) => {
+    switch(sortBy){
+      case 'sma_gain': 
+        return b.smaGain - a.smaGain;
+      case 'today_vol': 
+        return b.todayVolume - a.todayVolume;
+      case 'gap': 
+        return b.gap - a.gap;
+      case 'price': 
+        return b.price - a.price;
+      case 'price_pct': 
+        return b.pricePct - a.pricePct;
+      default: 
+        return 0;
+    }
+  });
+  
+  const body = document.getElementById('resultBody');
+  document.getElementById('filteredStocks').textContent = data.length;
+  document.getElementById('resultCount').textContent = data.length;
+  
+  if(data.length === 0){
+    body.innerHTML = '<tr><td colspan="7" class="center" style="padding:40px; color:#999;">No results match your filters</td></tr>';
+    return;
+  }
+  
+  body.innerHTML = data.map(r => {
+    const gapClass = r.gap > 0 ? 'gap-up' : (r.gap < 0 ? 'gap-down' : 'gap-neutral');
+    const priceColor = r.pricePct >= 0 ? '#10b981' : '#ef4444';
+    const priceSign = r.pricePct >= 0 ? '+' : '';
+    
+    let smaColor = '#666';
+    let smaEmoji = '';
+    if(r.smaGain >= 100) { smaColor = '#059669'; smaEmoji = '🔥🔥'; }
+    else if(r.smaGain >= 50) { smaColor = '#10b981'; smaEmoji = '🔥'; }
+    else if(r.smaGain >= 20) { smaColor = '#10b981'; smaEmoji = '✅'; }
+    else if(r.smaGain >= 0) { smaColor = '#059669'; smaEmoji = '🟢'; }
+    else { smaColor = '#ef4444'; smaEmoji = '❌'; }
+    
+    const smaSign = r.smaGain >= 0 ? '+' : '';
+    
+    const emaIndicator = r.emaStack ? '<br><small style="font-size:10px; color:#10b981;">✓ EMA Stack</small>' : '';
+    
+    return `
+    <tr>
+      <td class="symbol">${r.symbol}</td>
+      <td>${r.name}</td>
+      <td class="right"><span class="chip ${gapClass}">${r.gap.toFixed(2)}%</span></td>
+      <td class="right" style="color:${smaColor}; font-weight:700;">
+        ${smaSign}${r.smaGain.toFixed(2)}% ${smaEmoji}
+        ${emaIndicator}
+      </td>
+      <td class="right">${r.todayVolume.toLocaleString("en-IN")}</td>
+      <td class="right" style="color:${priceColor}; font-weight:700;">
+        ${priceSign}${r.pricePct.toFixed(2)}%
+      </td>
+      <td class="right" style="font-weight:600;">₹${r.price.toFixed(2)}</td>
+    </tr>`;
+  }).join('');
+}
+
+/* ============================================
+   MAIN REFRESH
+============================================ */
+async function refresh(){
+  if(isRefreshing){
+    showAlert('Already refreshing...', 'warning');
+    return;
+  }
+  
+  isRefreshing = true;
+  showLoading(true);
+  updateProgress(0);
+  
+  const statusDot = document.getElementById('statusDot');
+  const statusText = document.getElementById('statusText');
+  statusDot.className = 'status-indicator status-error';
+  statusText.textContent = 'Scanning...';
+  
+  try{
+    // Prepare symbols data for backend
+    const symbolsData = Object.keys(tokenMap).map(symbol => ({
+      symbol: symbol,
+      token: tokenMap[symbol],
+      name: companyNames[symbol] || symbol
+    }));
+    
+    updateProgress(20);
+    statusText.textContent = 'Sending to backend...';
+    
+    // Call Python backend API
+    const response = await fetch('http://localhost:5000/api/scan', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        symbols: symbolsData
+      })
+    });
+    
+    updateProgress(50);
+    statusText.textContent = 'Processing results...';
+    
+    if(!response.ok){
+      throw new Error(`Backend error: ${response.status}`);
+    }
+    
+    const data = await response.json();
+    
+    if(!data.success){
+      throw new Error(data.error || 'Unknown error');
+    }
+    
+    updateProgress(90);
+    
+    lastResults = data.results;
+    document.getElementById('totalStocks').textContent = data.results.length;
+    
+    renderTable();
+    updateLastUpdate();
+    
+    statusDot.className = 'status-indicator status-live';
+    statusText.textContent = 'Live';
+    
+    const scanTime = data.elapsed_time || 'N/A';
+    showAlert(`✅ Scanned ${data.total_scanned} stocks in ${scanTime}s! 🚀`, 'success');
+    
+  }catch(e){
+    console.error('Refresh error:', e);
+    
+    if(e.message.includes('Failed to fetch')){
+      showAlert('❌ Cannot connect to backend! Make sure Python server is running on port 5000', 'error');
+    }else{
+      showAlert('❌ Error during refresh: ' + e.message, 'error');
+    }
+    
+    statusText.textContent = 'Error';
+  }finally{
+    isRefreshing = false;
+    showLoading(false);
+    updateProgress(100);
+    setTimeout(() => updateProgress(0), 500);
+  }
+}
+
+/* ============================================
+   AUTO-REFRESH
+============================================ */
+function updateRefreshInterval(){
+  const interval = parseInt(document.getElementById('refreshInterval').value);
+  
+  if(refreshTimer) clearInterval(refreshTimer);
+  
+  if(interval > 0){
+    refreshTimer = setInterval(refresh, interval * 1000);
+    document.getElementById('autoRefreshStatus').textContent = 'ON';
+    showAlert(`Auto-refresh enabled (${interval}s)`, 'success');
+  }else{
+    document.getElementById('autoRefreshStatus').textContent = 'OFF';
+  }
+}
+
+/* ============================================
+   EXPORT RESULTS
+============================================ */
+function exportResults(){
+  if(lastResults.length === 0){
+    showAlert('No data to export', 'warning');
+    return;
+  }
+  
+  const filtered = applyFilters(lastResults);
+  
+  const csv = [
+    ['Symbol', 'Company', 'Gap%', 'SMA Gain% (Vol)', 'Volume', 'Price%', 'Price'].join(','),
+    ...filtered.map(r => [
+      r.symbol,
+      `"${r.name}"`,
+      r.gap.toFixed(2),
+      r.smaGain.toFixed(2),
+      r.todayVolume,
+      r.pricePct.toFixed(2),
+      r.price.toFixed(2)
+    ].join(','))
+  ].join('\n');
+  
+  const blob = new Blob([csv], {type: 'text/csv'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `screener_results_${new Date().toISOString().split('T')[0]}.csv`;
+  a.click();
+  
+  showAlert('Results exported to CSV!', 'success');
+}
+
+</script>
+</body>
+</html>
